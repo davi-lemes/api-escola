@@ -69,3 +69,38 @@ def list_subjects(db: Session = Depends(get_db)):
         .options(joinedload(models.Subject.teacher))
         .all()
     )
+
+# Rotas de Student
+@app.post(
+    '/students/',
+    response_model=schemas.StudentResponse,
+    status_code=201
+)
+def create_student(
+    student: schemas.StudentCreate,
+    db: Session = Depends(get_db)
+):
+    existing_email = (
+        db.query(models.Student)
+        .filter(models.Student.email == student.email)
+        .first()
+    )
+
+    if existing_email:
+        raise HTTPException(status_code=409, detail='Email já cadastrado') # 409 indica um conflito com registro existente
+    
+    db_student = models.Student(**student.model_dump())
+    db.add(db_student)
+    db.commit()
+    db.refresh(db_student)
+    return db_student
+
+@app.get(
+    '/students/',
+    response_model=List[schemas.StudentResponse]
+)
+def list_students(db: Session = Depends(get_db)):
+    return (db.query(models.Student)
+            .options(joinedload(models.Student.profile))
+            .all()
+    )
