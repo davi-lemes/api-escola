@@ -58,9 +58,7 @@ class Subject(Base):
         String, 
         nullable=False
     )
-    workload = Column(
-        Integer,
-    )
+    workload = Column(Integer)
     teacher_id = Column(
         Integer,
         ForeignKey('teachers.id'),
@@ -127,3 +125,4 @@ class Enrollment(Base):
         'Subject',
         back_populates='enrollments'
     )
+
