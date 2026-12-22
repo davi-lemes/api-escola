@@ -57,7 +57,7 @@ def create_subject(
     )
 
     if existing_subject:
-        raise HTTPException (status_code=409, detail='Matéria já cadastrada')
+        raise HTTPException(status_code=409, detail='Matéria já cadastrada')
 
     db_subject = models.Subject(**subject.model_dump())
     db.add(db_subject)
@@ -70,8 +70,7 @@ def create_subject(
     response_model=List[schemas.SubjectResponse]
 )
 def list_subjects(db: Session = Depends(get_db)):
-    return (
-        db.query(models.Subject).all())
+    return (db.query(models.Subject).all())
 
 # Rotas de Student
 @app.post(
