@@ -104,3 +104,37 @@ def list_students(db: Session = Depends(get_db)):
             .options(joinedload(models.Student.profile))
             .all()
     )
+
+# Rotas de Profile
+@app.post(
+    '/profiles/',
+    response_model=schemas.ProfileResponse,
+    status_code=201
+)
+def create_profile(
+    profile: schemas.ProfileCreate,
+    db: Session = Depends(get_db)
+):
+    if not db.get(models.Student, profile.student_id):
+        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+
+    existing_profile = (
+        db.query(models.Profile)
+        .filter(models.Profile.student_id == profile.student_id)
+        .first()
+    )
+    if existing_profile:
+        raise HTTPException(status_code=409, detail='Perfil de aluno já existente')
+
+    db_profile = models.Profile(**profile.model_dump())
+    db.add(db_profile)
+    db.commit()
+    db.refresh(db_profile)
+    return db_profile
+
+@app.get(
+    '/profiles/',
+    response_model=List[schemas.ProfileResponse]
+)
+def list_profiles(db: Session = Depends(get_db)):
+    return db.query(models.Profile).all()
