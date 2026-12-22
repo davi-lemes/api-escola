@@ -30,14 +30,12 @@ class TeacherResponse(TeacherBase):
 class SubjectBase(BaseModel):
     name: str
     workload: Optional[int] = None
-    teacher_id: int
 
 class SubjectCreate(SubjectBase):
     pass
 
 class SubjectResponse(SubjectBase):
     id: int
-    teacher: TeacherResponse
     model_config = ConfigDict(from_attributes=True)
 
 # Schemas de Student
@@ -53,10 +51,25 @@ class StudentResponse(StudentBase):
     profile: Optional[ProfileResponse] = None
     model_config = ConfigDict(from_attributes=True)
 
+# Schemas de SchoolClass
+class SchoolClassBase(BaseModel):
+    subject_id: int
+    teacher_id: int
+    semester: str
+
+class SchoolClassCreate(SchoolClassBase):
+    pass
+
+class SchoolClassResponse(SchoolClassBase):
+    id: int
+    subject: SubjectResponse
+    teacher: TeacherResponse
+    model_config = ConfigDict(from_attributes=True)
+
 # Schemas de Enrollment
 class EnrollmentBase(BaseModel):
     student_id: int
-    subject_id: int
+    class_id: int
 
 class EnrollmentCreate(EnrollmentBase):
     pass

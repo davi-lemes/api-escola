@@ -50,9 +50,15 @@ def create_subject(
     subject: schemas.SubjectCreate,
     db: Session = Depends(get_db)
 ):
-    if not db.get(models.Teacher, subject.teacher_id):
-        raise HTTPException(status_code=404, detail='Professor não encontrado')
-    
+    existing_subject = (
+        db.query(models.Subject)
+        .filter(models.Subject.name == subject.name)
+        .first()
+    )
+
+    if existing_subject:
+        raise HTTPException(status_code=409, detail='Matéria já cadastrada')
+
     db_subject = models.Subject(**subject.model_dump())
     db.add(db_subject)
     db.commit()
@@ -64,11 +70,7 @@ def create_subject(
     response_model=List[schemas.SubjectResponse]
 )
 def list_subjects(db: Session = Depends(get_db)):
-    return (
-        db.query(models.Subject)
-        .options(joinedload(models.Subject.teacher))
-        .all()
-    )
+    return (db.query(models.Subject).all())
 
 # Rotas de Student
 @app.post(
