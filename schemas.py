@@ -1,6 +1,19 @@
-from typing import List, Optional
-from pydantic import BaseModel, ConfigDict
+from typing import Optional
+from pydantic import BaseModel, ConfigDict, EmailStr
 from datetime import date
+
+# Schemas de Profile
+class ProfileBase(BaseModel):
+    birthdate: date
+    address: Optional[str] = None
+    student_id: int
+
+class ProfileCreate(ProfileBase):
+    pass
+
+class ProfileResponse(ProfileBase):
+    id: int
+    model_config = ConfigDict(from_attributes=True)
 
 # Schemas de Teacher
 class TeacherBase(BaseModel):
@@ -25,4 +38,17 @@ class SubjectCreate(SubjectBase):
 class SubjectResponse(SubjectBase):
     id: int
     teacher: TeacherResponse
+    model_config = ConfigDict(from_attributes=True)
+
+# Schemas de Student
+class StudentBase(BaseModel):
+    name: str
+    email: EmailStr
+
+class StudentCreate(StudentBase):
+    pass
+
+class StudentResponse(StudentBase):
+    id:int
+    profile: Optional[ProfileResponse] = None
     model_config = ConfigDict(from_attributes=True)
