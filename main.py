@@ -39,3 +39,33 @@ def create_teacher(
 )
 def list_teachers(db: Session = Depends(get_db)):
     return db.query(models.Teacher).all()
+
+# Rotas de Subjects
+@app.post(
+    '/subjects/',
+    response_model=schemas.SubjectResponse,
+    status_code=201
+)
+def create_subject(
+    subject: schemas.SubjectCreate,
+    db: Session = Depends(get_db)
+):
+    if not db.get(models.Teacher, subject.teacher_id):
+        raise HTTPException(status_code=404, detail='Professor não encontrado')
+    
+    db_subject = models.Subject(**subject.model_dump())
+    db.add(db_subject)
+    db.commit()
+    db.refresh(db_subject)
+    return db_subject
+
+@app.get(
+    '/subjects/',
+    response_model=List[schemas.SubjectResponse]
+)
+def list_subjects(db: Session = Depends(get_db)):
+    return (
+        db.query(models.Subject)
+        .options(joinedload(models.Subject.teacher))
+        .all()
+    )
