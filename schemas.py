@@ -62,6 +62,8 @@ class SchoolClassCreate(SchoolClassBase):
 
 class SchoolClassResponse(SchoolClassBase):
     id: int
+    subject: SubjectResponse
+    teacher: TeacherResponse
     model_config = ConfigDict(from_attributes=True)
 
 # Schemas de Enrollment
