@@ -52,3 +52,15 @@ class StudentResponse(StudentBase):
     id:int
     profile: Optional[ProfileResponse] = None
     model_config = ConfigDict(from_attributes=True)
+
+# Schemas de Enrollment
+class EnrollmentBase(BaseModel):
+    student_id: int
+    subject_id: int
+
+class EnrollmentCreate(EnrollmentBase):
+    pass
+
+class EnrollmentResponse(EnrollmentBase):
+    id: int
+    model_config = ConfigDict(from_attributes=True)
