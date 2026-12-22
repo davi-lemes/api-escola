@@ -12,8 +12,8 @@ class Teacher(Base):
         String,
         nullable=False
     )
-    subjects = relationship(
-        'Subject',
+    school_classes = relationship(
+        'SchoolClass',
         back_populates='teacher',
         passive_deletes='all'
     )
@@ -56,21 +56,12 @@ class Subject(Base):
     )
     name = Column(
         String, 
-        nullable=False
+        nullable=False,
+        unique=True
     )
     workload = Column(Integer)
-    teacher_id = Column(
-        Integer,
-        ForeignKey('teachers.id'),
-        nullable=False,
-        index=True
-    )
-    teacher = relationship(
-        'Teacher',
-        back_populates='subjects'
-    )
-    enrollments = relationship(
-        'Enrollment',
+    school_classes = relationship(
+        'SchoolClass',
         back_populates='subject',
         passive_deletes='all'
     )
@@ -101,14 +92,14 @@ class Profile(Base):
 
 class Enrollment(Base):
     __tablename__ = 'enrollments'
-    __table_args__ = (UniqueConstraint('student_id','subject_id', name='uq_enrollment_student_subject'),)
+    __table_args__ = (UniqueConstraint('student_id','class_id', name='uq_enrollment_student_class'),)
     id = Column(
         Integer,
         primary_key=True
     )
-    subject_id = Column(
+    class_id = Column(
         Integer,
-        ForeignKey('subjects.id', onupdate='CASCADE'),
+        ForeignKey('classes.id', onupdate='CASCADE'),
         nullable=False,
         index=True
     )
@@ -121,8 +112,43 @@ class Enrollment(Base):
         'Student',
         back_populates='enrollments'
     )
-    subject = relationship(
-        'Subject',
+    school_class = relationship(
+        'SchoolClass',
         back_populates='enrollments'
     )
 
+class SchoolClass(Base):
+    __tablename__ = 'classes'
+    __table_args__ = (UniqueConstraint('subject_id', 'teacher_id', 'semester', name='uq_class_subject_teacher_semester'),)
+    id = Column(
+        Integer,
+        primary_key=True
+    )
+    subject_id = Column(
+        Integer,
+        ForeignKey('subjects.id', onupdate='CASCADE'),
+        nullable=False
+    )
+    teacher_id = Column(
+        Integer,
+        ForeignKey('teachers.id'),
+        nullable=False,
+        index=True
+    )
+    semester = Column(
+        String,
+        nullable=False
+    )
+    subject = relationship(
+        'Subject',
+        back_populates='school_classes'
+    )
+    teacher = relationship(
+        'Teacher',
+        back_populates='school_classes'
+    )
+    enrollments = relationship(
+        'Enrollment',
+        back_populates='school_class'
+        passive_deletes='all'
+    )
