@@ -149,6 +149,6 @@ class SchoolClass(Base):
     )
     enrollments = relationship(
         'Enrollment',
-        back_populates='school_class'
+        back_populates='school_class',
         passive_deletes='all'
     )
