@@ -187,3 +187,59 @@ def list_school_classes(db: Session = Depends(get_db)):
             joinedload(models.SchoolClass.teacher))
             .all()
     )
+
+# Rotas de enrollment
+@app.post(
+    '/enrollments/',
+    response_model=schemas.EnrollmentResponse,
+    status_code=201
+)
+def create_enrollment(
+    enrollment: schemas.EnrollmentCreate,
+    db: Session = Depends(get_db)
+):
+
+    if not db.get(models.Student, enrollment.student_id):
+        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+
+    school_class = db.get(models.SchoolClass, enrollment.class_id)
+    if not school_class:
+        raise HTTPException(status_code=404, detail='Turma não encontrada')
+
+    existing_enrollments = (
+        db.query(models.Enrollment)
+        .filter(models.Enrollment.student_id == enrollment.student_id,
+                models.Enrollment.class_id == enrollment.class_id
+        )
+        .first()
+    )
+
+    if existing_enrollments:
+        raise HTTPException(status_code=409, detail='Aluno já matriculado nesta turma')
+
+    same_subject = (
+        db.query(models.Enrollment)
+        .join(models.SchoolClass)
+        .filter(
+            models.Enrollment.student_id == enrollment.student_id,
+            models.SchoolClass.subject_id == school_class.subject_id,
+            models.SchoolClass.semester == school_class.semester
+        )
+        .first()
+    )
+
+    if same_subject:
+        raise HTTPException(status_code=409, detail='Aluno já cursa essa matéria nesse semestre')
+
+    db_enrollment = models.Enrollment(**enrollment.model_dump())
+    db.add(db_enrollment)
+    db.commit()
+    db.refresh(db_enrollment)
+    return db_enrollment
+
+@app.get(
+    '/enrollments/',
+    response_model=List[schemas.EnrollmentResponse]
+)
+def list_enrollments(db: Session = Depends(get_db)):
+    return db.query(models.Enrollment).all()
