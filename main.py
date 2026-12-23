@@ -1,9 +1,10 @@
 from fastapi import FastAPI, Depends, HTTPException
-from sqlalchemy.orm import Session
+from sqlalchemy import func
+from sqlalchemy.orm import Session, joinedload
 import models, schemas
 from database import engine, SessionLocal
 from typing import List
-from sqlalchemy.orm import joinedload
+
 
 models.Base.metadata.create_all(bind=engine)
 
@@ -52,7 +53,7 @@ def create_subject(
 ):
     existing_subject = (
         db.query(models.Subject)
-        .filter(models.Subject.name == subject.name)
+        .filter(func.lower(models.Subject.name) == subject.name.lower())
         .first()
     )
 

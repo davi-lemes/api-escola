@@ -1,10 +1,14 @@
-from typing import Optional
-from pydantic import BaseModel, ConfigDict, EmailStr
-from datetime import date
+from typing import Optional, Annotated
+from pydantic import (BaseModel, ConfigDict, EmailStr, AfterValidator,
+                      Field, PastDate, StringConstraints)
+
+Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
 # Schemas de Profile
 class ProfileBase(BaseModel):
-    birthdate: date
+    birthdate: PastDate
     address: Optional[str] = None
     student_id: int
 
@@ -17,7 +21,7 @@ class ProfileResponse(ProfileBase):
 
 # Schemas de Teacher
 class TeacherBase(BaseModel):
-    name: str
+    name: Name
 
 class TeacherCreate(TeacherBase):
     pass
@@ -28,8 +32,8 @@ class TeacherResponse(TeacherBase):
 
 # Schemas de Subject
 class SubjectBase(BaseModel):
-    name: str
-    workload: Optional[int] = None
+    name: Name
+    workload: Optional[int] = Field(default=None, gt=0)
 
 class SubjectCreate(SubjectBase):
     pass
@@ -40,8 +44,8 @@ class SubjectResponse(SubjectBase):
 
 # Schemas de Student
 class StudentBase(BaseModel):
-    name: str
-    email: EmailStr
+    name: Name
+    email: Email
 
 class StudentCreate(StudentBase):
     pass
@@ -55,7 +59,7 @@ class StudentResponse(StudentBase):
 class SchoolClassBase(BaseModel):
     subject_id: int
     teacher_id: int
-    semester: str
+    semester: str = Field(pattern=r'^\d{4}/[12]$')
 
 class SchoolClassCreate(SchoolClassBase):
     pass
