@@ -41,6 +41,26 @@ def create_teacher(
 def list_teachers(db: Session = Depends(get_db)):
     return db.query(models.Teacher).all()
 
+@app.put(
+        '/teachers/{teacher_id}',
+        response_model=schemas.TeacherResponse
+)
+def update_teacher(
+    teacher_id: int,
+    teacher: schemas.TeacherCreate,
+    db: Session = Depends(get_db)
+):
+    db_teacher = db.get(models.Teacher, teacher_id)
+    if not db_teacher:
+        raise HTTPException(status_code=404, detail='Professor não encontrado')
+
+    for field, value in teacher.model_dump().items():
+        setattr(db_teacher, field, value)
+
+    db.commit()
+    db.refresh(db_teacher)
+    return db_teacher
+
 # Rotas de Subjects
 @app.post(
     '/subjects/',
