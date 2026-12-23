@@ -140,3 +140,50 @@ def create_profile(
 )
 def list_profiles(db: Session = Depends(get_db)):
     return db.query(models.Profile).all()
+
+# Rotas de SchoolClass
+@app.post(
+    '/classes/',
+    response_model=schemas.SchoolClassResponse,
+    status_code=201
+)
+def create_school_class(
+    school_class: schemas.SchoolClassCreate,
+    db: Session = Depends(get_db)
+):
+
+    if not db.get(models.Subject, school_class.subject_id):
+        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+
+    if not db.get(models.Teacher, school_class.teacher_id):
+        raise HTTPException(status_code=404, detail='Professor não encontrado')
+    
+    existing_class = (
+        db.query(models.SchoolClass)
+        .filter(
+            models.SchoolClass.subject_id == school_class.subject_id,
+            models.SchoolClass.teacher_id == school_class.teacher_id,
+            models.SchoolClass.semester == school_class.semester
+        )
+        .first()
+    )
+
+    if existing_class:
+        raise HTTPException(status_code=409, detail='Turma já cadastrada')
+
+    db_school_class = models.SchoolClass(**school_class.model_dump())
+    db.add(db_school_class)
+    db.commit()
+    db.refresh(db_school_class)
+    return db_school_class
+
+@app.get(
+    '/classes/',
+    response_model=List[schemas.SchoolClassResponse]
+)
+def list_school_classes(db: Session = Depends(get_db)):
+    return (db.query(models.SchoolClass)
+            .options(joinedload(models.SchoolClass.subject),
+            joinedload(models.SchoolClass.teacher))
+            .all()
+    )
