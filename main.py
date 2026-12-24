@@ -41,6 +41,26 @@ def create_teacher(
 def list_teachers(db: Session = Depends(get_db)):
     return db.query(models.Teacher).all()
 
+@app.put(
+        '/teachers/{teacher_id}',
+        response_model=schemas.TeacherResponse
+)
+def update_teacher(
+    teacher_id: int,
+    teacher: schemas.TeacherCreate,
+    db: Session = Depends(get_db)
+):
+    db_teacher = db.get(models.Teacher, teacher_id)
+    if not db_teacher:
+        raise HTTPException(status_code=404, detail='Professor não encontrado')
+
+    for field, value in teacher.model_dump().items():
+        setattr(db_teacher, field, value)
+
+    db.commit()
+    db.refresh(db_teacher)
+    return db_teacher
+
 # Rotas de Subjects
 @app.post(
     '/subjects/',
@@ -72,6 +92,35 @@ def create_subject(
 )
 def list_subjects(db: Session = Depends(get_db)):
     return (db.query(models.Subject).all())
+
+@app.put(
+    '/subjects/{subject_id}',
+    response_model=schemas.SubjectResponse
+)
+def update_subject(
+    subject_id: int,
+    subject: schemas.SubjectCreate,
+    db: Session = Depends(get_db)
+):
+    db_subject = db.get(models.Subject, subject_id)
+    if not db_subject:
+        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+
+    existing_subjects = (db.query(
+        models.Subject)
+        .filter(func.lower(models.Subject.name) == subject.name.lower(),
+        models.Subject.id != subject_id
+    ).first()
+)
+    if existing_subjects:
+        raise HTTPException(status_code=409, detail='Matéria já cadastrada')
+    
+    for field, value in subject.model_dump().items():
+        setattr(db_subject, field, value)
+
+    db.commit()
+    db.refresh(db_subject)
+    return db_subject    
 
 # Rotas de Student
 @app.post(
@@ -108,6 +157,35 @@ def list_students(db: Session = Depends(get_db)):
             .all()
     )
 
+@app.put(
+    '/students/{student_id}',
+    response_model=schemas.StudentResponse
+)
+def update_student(
+    student_id: int,
+    student: schemas.StudentCreate,
+    db: Session = Depends(get_db)
+):
+    db_student = db.get(models.Student, student_id)
+    if not db_student:
+        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+
+    existing_email = (
+            db.query(models.Student)
+            .filter(models.Student.email == student.email, models.Student.id != student_id)
+            .first()
+        )
+    
+    if existing_email:
+        raise HTTPException(status_code=409, detail='Email já cadastrado')
+
+    for field, value in student.model_dump().items():
+        setattr(db_student, field, value)
+
+    db.commit()
+    db.refresh(db_student)
+    return db_student
+
 # Rotas de Profile
 @app.post(
     '/profiles/',
@@ -141,6 +219,37 @@ def create_profile(
 )
 def list_profiles(db: Session = Depends(get_db)):
     return db.query(models.Profile).all()
+
+@app.put(
+    '/profiles/{profile_id}',
+    response_model=schemas.ProfileResponse
+)
+def update_profile(
+    profile_id: int,
+    profile: schemas.ProfileCreate,
+    db: Session = Depends(get_db)
+):
+    db_profile = db.get(models.Profile, profile_id)
+    if not db_profile:
+        raise HTTPException(status_code=404, detail='Perfil não encontrado')
+
+    if not db.get(models.Student, profile.student_id):
+        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+
+    existing_profile = (
+            db.query(models.Profile)
+            .filter(models.Profile.student_id == profile.student_id, models.Profile.id != profile_id)
+            .first()
+        )
+    if existing_profile:
+        raise HTTPException(status_code=409, detail='Perfil de aluno já existente')
+
+    for field, value in profile.model_dump().items():
+        setattr(db_profile, field, value)
+
+    db.commit()
+    db.refresh(db_profile)
+    return db_profile
 
 # Rotas de SchoolClass
 @app.post(
@@ -188,6 +297,54 @@ def list_school_classes(db: Session = Depends(get_db)):
             joinedload(models.SchoolClass.teacher))
             .all()
     )
+
+@app.put(
+    '/classes/{school_class_id}',
+    response_model=schemas.SchoolClassResponse
+)
+def update_school_class(
+    school_class_id: int,
+    school_class: schemas.SchoolClassCreate,
+    db: Session = Depends(get_db)
+):
+    db_school_class = db.get(models.SchoolClass, school_class_id)
+    if not db_school_class:
+        raise HTTPException(status_code=404, detail='Turma não encontrada')
+
+    if not db.get(models.Subject, school_class.subject_id):
+        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+
+    if not db.get(models.Teacher, school_class.teacher_id):
+        raise HTTPException(status_code=404, detail='Professor não encontrado')
+
+    existing_class = (
+            db.query(models.SchoolClass)
+            .filter(
+                models.SchoolClass.subject_id == school_class.subject_id,
+                models.SchoolClass.teacher_id == school_class.teacher_id,
+                models.SchoolClass.semester == school_class.semester,
+                models.SchoolClass.id != school_class_id
+            )
+            .first()
+        )
+    
+    if existing_class:
+        raise HTTPException(status_code=409, detail='Turma já cadastrada')
+
+    changes_subject_or_semester = (
+        db_school_class.subject_id != school_class.subject_id
+        or db_school_class.semester != school_class.semester
+    )
+
+    if db_school_class.enrollments and changes_subject_or_semester:
+        raise HTTPException(status_code=409, detail='Turma com matrículas: só é permitido trocar o professor')
+
+    for field, value in school_class.model_dump().items():
+        setattr(db_school_class, field, value)
+
+    db.commit()
+    db.refresh(db_school_class)
+    return db_school_class
 
 # Rotas de enrollment
 @app.post(
