@@ -157,6 +157,35 @@ def list_students(db: Session = Depends(get_db)):
             .all()
     )
 
+@app.put(
+    '/students/{student_id}',
+    response_model=schemas.StudentResponse
+)
+def update_student(
+    student_id: int,
+    student: schemas.StudentCreate,
+    db: Session = Depends(get_db)
+):
+    db_student = db.get(models.Student, student_id)
+    if not db_student:
+        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+
+    existing_email = (
+            db.query(models.Student)
+            .filter(models.Student.email == student.email, models.Student.id != student_id)
+            .first()
+        )
+    
+    if existing_email:
+        raise HTTPException(status_code=409, detail='Email já cadastrado')
+
+    for field, value in student.model_dump().items():
+        setattr(db_student, field, value)
+
+    db.commit()
+    db.refresh(db_student)
+    return db_student
+
 # Rotas de Profile
 @app.post(
     '/profiles/',
