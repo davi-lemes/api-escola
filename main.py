@@ -220,6 +220,37 @@ def create_profile(
 def list_profiles(db: Session = Depends(get_db)):
     return db.query(models.Profile).all()
 
+@app.put(
+    '/profiles/{profile_id}',
+    response_model=schemas.ProfileResponse
+)
+def update_profile(
+    profile_id: int,
+    profile: schemas.ProfileCreate,
+    db: Session = Depends(get_db)
+):
+    db_profile = db.get(models.Profile, profile_id)
+    if not db_profile:
+        raise HTTPException(status_code=404, detail='Perfil não encontrado')
+
+    if not db.get(models.Student, profile.student_id):
+        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+
+    existing_profile = (
+            db.query(models.Profile)
+            .filter(models.Profile.student_id == profile.student_id, models.Profile.id != profile_id)
+            .first()
+        )
+    if existing_profile:
+        raise HTTPException(status_code=409, detail='Perfil de aluno já existente')
+
+    for field, value in profile.model_dump().items():
+        setattr(db_profile, field, value)
+
+    db.commit()
+    db.refresh(db_profile)
+    return db_profile
+
 # Rotas de SchoolClass
 @app.post(
     '/classes/',
