@@ -115,7 +115,6 @@ def update_subject(
     if existing_subjects:
         raise HTTPException(status_code=409, detail='Matéria já cadastrada')
     
-
     for field, value in subject.model_dump().items():
         setattr(db_subject, field, value)
 
