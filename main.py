@@ -93,6 +93,36 @@ def create_subject(
 def list_subjects(db: Session = Depends(get_db)):
     return (db.query(models.Subject).all())
 
+@app.put(
+    '/subjects/{subject_id}',
+    response_model=schemas.SubjectResponse
+)
+def update_subject(
+    subject_id: int,
+    subject: schemas.SubjectCreate,
+    db: Session = Depends(get_db)
+):
+    db_subject = db.get(models.Subject, subject_id)
+    if not db_subject:
+        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+
+    existing_subjects = (db.query(
+        models.Subject)
+        .filter(func.lower(models.Subject.name) == subject.name.lower(),
+        models.Subject.id != subject_id
+    ).first()
+)
+    if existing_subjects:
+        raise HTTPException(status_code=409, detail='Matéria já cadastrada')
+    
+
+    for field, value in subject.model_dump().items():
+        setattr(db_subject, field, value)
+
+    db.commit()
+    db.refresh(db_subject)
+    return db_subject    
+
 # Rotas de Student
 @app.post(
     '/students/',
