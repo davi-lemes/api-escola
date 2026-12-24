@@ -75,6 +75,7 @@ Dessa forma, a mesma matéria pode ter vários professores e voltar a ser oferta
 - Não há turmas repetidas (mesma matéria, professor e semestre).
 - Cada aluno tem no máximo um perfil.
 - O e-mail do aluno e o nome da matéria são únicos, sem diferenciar maiúsculas de minúsculas.
+- Uma turma que já tem matrículas só pode trocar de professor; a matéria e o semestre não podem mudar.
 
 ## Validações
 
@@ -141,14 +142,14 @@ As tabelas são criadas automaticamente. A documentação interativa fica em <ht
 
 ## Endpoints
 
-| Recurso | Criar | Listar |
-|---|---|---|
-| Professores | `POST /teachers/` | `GET /teachers/` |
-| Matérias | `POST /subjects/` | `GET /subjects/` |
-| Alunos | `POST /students/` | `GET /students/` |
-| Perfis | `POST /profiles/` | `GET /profiles/` |
-| Turmas | `POST /classes/` | `GET /classes/` |
-| Matrículas | `POST /enrollments/` | `GET /enrollments/` |
+| Recurso | Criar | Listar | Atualizar |
+|---|---|---|---|
+| Professores | `POST /teachers/` | `GET /teachers/` | `PUT /teachers/{teacher_id}` |
+| Matérias | `POST /subjects/` | `GET /subjects/` | `PUT /subjects/{subject_id}` |
+| Alunos | `POST /students/` | `GET /students/` | `PUT /students/{student_id}` |
+| Perfis | `POST /profiles/` | `GET /profiles/` | `PUT /profiles/{profile_id}` |
+| Turmas | `POST /classes/` | `GET /classes/` | `PUT /classes/{school_class_id}` |
+| Matrículas | `POST /enrollments/` | `GET /enrollments/` | - |
 
 Para criar uma matrícula, cadastre antes o professor, a matéria, a turma e o aluno.
 
@@ -164,12 +165,30 @@ Para criar uma matrícula, cadastre antes o professor, a matéria, a turma e o a
 }
 ```
 
+### Atualização de registros
+
+As rotas `PUT` substituem o registro inteiro, então envie todos os campos, e não só os que mudaram. Se um campo opcional (`workload` ou `address`) ficar de fora, o valor salvo é apagado e passa a ser `null`.
+
+As validações e regras de negócio da criação também valem na atualização.
+
+Exemplo: trocar o professor de uma turma com `PUT /classes/1`
+
+```json
+{
+  "subject_id": 1,
+  "teacher_id": 2,
+  "semester": "2027/1"
+}
+```
+
+Matrículas não têm `PUT` por decisão de projeto: elas só ligam um aluno a uma turma, então mudar qualquer um dos dois equivale a uma nova matrícula. O caminho previsto é excluir a matrícula e criar outra.
+
 ### Dados relacionados nas respostas
 
 Algumas rotas retornam os registros relacionados embutidos na resposta, sem precisar de outra requisição:
 
-- `GET /students/` traz o **perfil** de cada aluno (ou `null`, se o aluno ainda não tiver perfil).
-- `GET /classes/` e `POST /classes/` trazem a **matéria** e o **professor** da turma.
+- `GET /students/`, `POST /students/` e `PUT /students/{student_id}` trazem o **perfil** do aluno (ou `null`, se ele ainda não tiver perfil).
+- `GET /classes/`, `POST /classes/` e `PUT /classes/{school_class_id}` trazem a **matéria** e o **professor** da turma.
 
 Exemplo de resposta de `GET /students/`:
 
@@ -204,19 +223,21 @@ Exemplo de resposta de `GET /classes/`:
 ]
 ```
 
-### Códigos de respostas
+### Códigos de resposta
 
 | Código | Significado |
 |---|---|
+| `200` | Consulta ou atualização realizada com sucesso |
 | `201` | Registro criado com sucesso |
-| `404` | Registro relacionado não encontrado |
+| `404` | Registro (ou registro relacionado) não encontrado |
 | `409` | Conflito com um registro ou regra existente |
 | `422` | Dados inválidos |
 
 ## Próximos passos
 
 - [ ] Buscar por `id`
-- [ ] Atualizar e excluir registros
+- [x] Atualizar registros (exceto matrículas)
+- [ ] Excluir registros
 
 ## Autor
 
