@@ -251,6 +251,21 @@ def update_profile(
     db.refresh(db_profile)
     return db_profile
 
+@app.delete(
+    '/profiles/{profile_id}',
+    status_code=204
+)
+def delete_profile(
+    profile_id: int,
+    db: Session = Depends(get_db)
+):
+    db_profile = db.get(models.Profile, profile_id)
+    if not db_profile:
+        raise HTTPException(status_code=404, detail='Perfil não encontrado')
+
+    db.delete(db_profile)
+    db.commit()
+
 # Rotas de SchoolClass
 @app.post(
     '/classes/',
