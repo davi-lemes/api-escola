@@ -61,6 +61,24 @@ def update_teacher(
     db.refresh(db_teacher)
     return db_teacher
 
+@app.delete(
+    '/teachers/{teacher_id}',
+    status_code=204
+)
+def delete_teacher(
+    teacher_id: int,
+    db: Session = Depends(get_db)
+):
+    db_teacher = db.get(models.Teacher, teacher_id)
+    if not db_teacher:
+        raise HTTPException(status_code=404, detail='Professor não encontrado')
+
+    if db_teacher.school_classes:
+        raise HTTPException(status_code=409, detail='Professor possui turmas cadastradas')
+
+    db.delete(db_teacher)
+    db.commit()
+
 # Rotas de Subjects
 @app.post(
     '/subjects/',
