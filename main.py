@@ -186,6 +186,24 @@ def update_student(
     db.refresh(db_student)
     return db_student
 
+@app.delete(
+    '/students/{student_id}',
+    status_code=204
+)
+def delete_student(
+    student_id: int,
+    db: Session = Depends(get_db)
+):
+    db_student = db.get(models.Student, student_id)
+    if not db_student:
+        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+
+    if db_student.enrollments:
+        raise HTTPException(status_code=409, detail='Aluno possui matrículas cadastradas')
+
+    db.delete(db_student)
+    db.commit()
+
 # Rotas de Profile
 @app.post(
     '/profiles/',
