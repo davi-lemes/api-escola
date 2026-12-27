@@ -379,6 +379,24 @@ def update_school_class(
     db.refresh(db_school_class)
     return db_school_class
 
+@app.delete(
+    '/classes/{school_class_id}',
+    status_code=204
+)
+def delete_school_class(
+    school_class_id: int,
+    db: Session = Depends(get_db)
+):
+    db_school_class = db.get(models.SchoolClass, school_class_id)
+    if not db_school_class:
+        raise HTTPException(status_code=404, detail='Turma não encontrada')
+
+    if db_school_class.enrollments:
+        raise HTTPException(status_code=409, detail='Turma possui matrículas cadastradas')
+
+    db.delete(db_school_class)
+    db.commit()
+
 # Rotas de enrollment
 @app.post(
     '/enrollments/',
