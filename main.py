@@ -138,7 +138,25 @@ def update_subject(
 
     db.commit()
     db.refresh(db_subject)
-    return db_subject    
+    return db_subject
+
+@app.delete(
+    '/subjects/{subject_id}',
+    status_code=204
+)
+def delete_subject(
+    subject_id: int,
+    db: Session = Depends(get_db)
+):
+    db_subject = db.get(models.Subject, subject_id)
+    if not db_subject:
+        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+
+    if db_subject.school_classes:
+        raise HTTPException(status_code=409, detail='Matéria possui turmas cadastradas')
+
+    db.delete(db_subject)
+    db.commit()
 
 # Rotas de Student
 @app.post(
