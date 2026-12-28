@@ -148,14 +148,14 @@ A documentação interativa fica em <http://127.0.0.1:8000/docs>.
 
 ## Endpoints
 
-| Recurso | Criar | Listar | Atualizar | Excluir |
-|---|---|---|---|---|
-| Professores | `POST /teachers/` | `GET /teachers/` | `PUT /teachers/{teacher_id}` | `DELETE /teachers/{teacher_id}` |
-| Matérias | `POST /subjects/` | `GET /subjects/` | `PUT /subjects/{subject_id}` | `DELETE /subjects/{subject_id}` |
-| Alunos | `POST /students/` | `GET /students/` | `PUT /students/{student_id}` | `DELETE /students/{student_id}` |
-| Perfis | `POST /profiles/` | `GET /profiles/` | `PUT /profiles/{profile_id}` | `DELETE /profiles/{profile_id}` |
-| Turmas | `POST /classes/` | `GET /classes/` | `PUT /classes/{school_class_id}` | `DELETE /classes/{school_class_id}` |
-| Matrículas | `POST /enrollments/` | `GET /enrollments/` | - | `DELETE /enrollments/{enrollment_id}` |
+| Recurso | Criar | Listar | Buscar por ID | Atualizar | Excluir |
+|---|---|---|---|---|---|
+| Professores | `POST /teachers/` | `GET /teachers/` | `GET /teachers/{teacher_id}` | `PUT /teachers/{teacher_id}` | `DELETE /teachers/{teacher_id}` |
+| Matérias | `POST /subjects/` | `GET /subjects/` | `GET /subjects/{subject_id}` | `PUT /subjects/{subject_id}` | `DELETE /subjects/{subject_id}` |
+| Alunos | `POST /students/` | `GET /students/` | `GET /students/{student_id}` | `PUT /students/{student_id}` | `DELETE /students/{student_id}` |
+| Perfis | `POST /profiles/` | `GET /profiles/` | `GET /profiles/{profile_id}` | `PUT /profiles/{profile_id}` | `DELETE /profiles/{profile_id}` |
+| Turmas | `POST /classes/` | `GET /classes/` | `GET /classes/{school_class_id}` | `PUT /classes/{school_class_id}` | `DELETE /classes/{school_class_id}` |
+| Matrículas | `POST /enrollments/` | `GET /enrollments/` | `GET /enrollments/{enrollment_id}` | - | `DELETE /enrollments/{enrollment_id}` |
 
 Para criar uma matrícula, cadastre antes o professor, a matéria, a turma e o aluno.
 
@@ -168,6 +168,34 @@ Para criar uma matrícula, cadastre antes o professor, a matéria, a turma e o a
   "subject_id": 1,
   "teacher_id": 1,
   "semester": "2027/1"
+}
+```
+
+### Busca por ID
+
+As rotas `GET` com o `id` na URL retornam um único registro, e não uma lista.
+
+Exemplo: buscar um aluno com `GET /students/1`
+
+```json
+{
+  "name": "Maria Silva",
+  "email": "maria@email.com",
+  "id": 1,
+  "profile": {
+    "birthdate": "2005-04-10",
+    "address": "Rua A, 123",
+    "student_id": 1,
+    "id": 1
+  }
+}
+```
+
+Se o registro não existir, a API retorna `404`:
+
+```json
+{
+  "detail": "Aluno não encontrado"
 }
 ```
 
@@ -207,8 +235,8 @@ Se o registro ainda tiver vínculos que impedem a exclusão, a API retorna `409`
 
 Algumas rotas retornam os registros relacionados embutidos na resposta, sem precisar de outra requisição:
 
-- `GET /students/`, `POST /students/` e `PUT /students/{student_id}` trazem o **perfil** do aluno (ou `null`, se ele ainda não tiver perfil).
-- `GET /classes/`, `POST /classes/` e `PUT /classes/{school_class_id}` trazem a **matéria** e o **professor** da turma.
+- `GET /students/`, `GET /students/{student_id}`, `POST /students/` e `PUT /students/{student_id}` trazem o **perfil** do aluno (ou `null`, se ele ainda não tiver perfil).
+- `GET /classes/`, `GET /classes/{school_class_id}`, `POST /classes/` e `PUT /classes/{school_class_id}` trazem a **matéria** e o **professor** da turma.
 
 Exemplo de resposta de `GET /students/`:
 
