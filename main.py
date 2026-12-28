@@ -490,7 +490,7 @@ def list_enrollments(db: Session = Depends(get_db)):
     return db.query(models.Enrollment).all()
 
 @app.delete(
-    '/enrollments/{enrollments_id}',
+    '/enrollments/{enrollment_id}',
     status_code=204
 )
 def delete_enrollment(
