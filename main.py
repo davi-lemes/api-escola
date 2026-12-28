@@ -41,6 +41,19 @@ def create_teacher(
 def list_teachers(db: Session = Depends(get_db)):
     return db.query(models.Teacher).all()
 
+@app.get(
+    '/teachers/{teacher_id}',
+    response_model=schemas.TeacherResponse
+)
+def get_teacher(
+    teacher_id: int,
+    db: Session = Depends(get_db)
+):
+    db_teacher = db.get(models.Teacher, teacher_id)
+    if not db_teacher:
+        raise HTTPException(status_code=404, detail='Professor não encontrado')
+    return db_teacher
+
 @app.put(
         '/teachers/{teacher_id}',
         response_model=schemas.TeacherResponse
