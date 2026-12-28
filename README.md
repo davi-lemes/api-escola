@@ -6,7 +6,7 @@ API REST para gestão escolar: professores, matérias, turmas, alunos, perfis e 
 
 - **Python 3.13+** e **FastAPI** para a API
 - **SQLAlchemy** como ORM
-- **PostgreSQL** como banco de dados
+- **PostgreSQL** como banco de dados, com o driver **psycopg 3**
 - **Pydantic** para validação dos dados
 - **Uvicorn** como servidor
 
@@ -18,6 +18,7 @@ API REST para gestão escolar: professores, matérias, turmas, alunos, perfis e 
 | `schemas.py` | Validação dos dados e formato das respostas |
 | `database.py` | Conexão com o PostgreSQL |
 | `requirements.txt` | Dependências |
+| `.env.example` | Modelo de configuração da conexão com o banco |
 
 ## Modelo de dados
 
@@ -76,6 +77,9 @@ Dessa forma, a mesma matéria pode ter vários professores e voltar a ser oferta
 - Cada aluno tem no máximo um perfil.
 - O e-mail do aluno e o nome da matéria são únicos, sem diferenciar maiúsculas de minúsculas.
 - Uma turma que já tem matrículas só pode trocar de professor; a matéria e o semestre não podem mudar.
+- Professores e matérias com turmas cadastradas não podem ser excluídos.
+- Alunos e turmas com matrículas não podem ser excluídos.
+- Ao excluir um aluno, o perfil dele também é excluído.
 
 ## Validações
 
@@ -138,18 +142,20 @@ DATABASE_URL=postgresql+psycopg://usuario:senha@localhost:5432/db_escola
 uvicorn main:app --reload
 ```
 
-As tabelas são criadas automaticamente. A documentação interativa fica em <http://127.0.0.1:8000/docs>.
+As tabelas que ainda não existem são criadas automaticamente ao iniciar a API. As que já existem não são alteradas: se você mudar o `models.py`, precisará recriar ou ajustar as tabelas no banco.
+
+A documentação interativa fica em <http://127.0.0.1:8000/docs>.
 
 ## Endpoints
 
-| Recurso | Criar | Listar | Atualizar |
-|---|---|---|---|
-| Professores | `POST /teachers/` | `GET /teachers/` | `PUT /teachers/{teacher_id}` |
-| Matérias | `POST /subjects/` | `GET /subjects/` | `PUT /subjects/{subject_id}` |
-| Alunos | `POST /students/` | `GET /students/` | `PUT /students/{student_id}` |
-| Perfis | `POST /profiles/` | `GET /profiles/` | `PUT /profiles/{profile_id}` |
-| Turmas | `POST /classes/` | `GET /classes/` | `PUT /classes/{school_class_id}` |
-| Matrículas | `POST /enrollments/` | `GET /enrollments/` | - |
+| Recurso | Criar | Listar | Atualizar | Excluir |
+|---|---|---|---|---|
+| Professores | `POST /teachers/` | `GET /teachers/` | `PUT /teachers/{teacher_id}` | `DELETE /teachers/{teacher_id}` |
+| Matérias | `POST /subjects/` | `GET /subjects/` | `PUT /subjects/{subject_id}` | `DELETE /subjects/{subject_id}` |
+| Alunos | `POST /students/` | `GET /students/` | `PUT /students/{student_id}` | `DELETE /students/{student_id}` |
+| Perfis | `POST /profiles/` | `GET /profiles/` | `PUT /profiles/{profile_id}` | `DELETE /profiles/{profile_id}` |
+| Turmas | `POST /classes/` | `GET /classes/` | `PUT /classes/{school_class_id}` | `DELETE /classes/{school_class_id}` |
+| Matrículas | `POST /enrollments/` | `GET /enrollments/` | - | `DELETE /enrollments/{enrollment_id}` |
 
 Para criar uma matrícula, cadastre antes o professor, a matéria, a turma e o aluno.
 
@@ -181,7 +187,21 @@ Exemplo: trocar o professor de uma turma com `PUT /classes/1`
 }
 ```
 
-Matrículas não têm `PUT` por decisão de projeto: elas só ligam um aluno a uma turma, então mudar qualquer um dos dois equivale a uma nova matrícula. O caminho previsto é excluir a matrícula e criar outra.
+Matrículas não têm `PUT` por decisão de projeto: elas só ligam um aluno a uma turma, então mudar qualquer um dos dois equivale a uma nova matrícula. Para trocar, exclua a matrícula com `DELETE /enrollments/{enrollment_id}` e crie outra.
+
+### Exclusão de registros
+
+As rotas `DELETE` recebem o `id` na URL e, em caso de sucesso, retornam `204` sem corpo na resposta.
+
+Exemplo: excluir uma matrícula com `DELETE /enrollments/1`
+
+Se o registro ainda tiver vínculos que impedem a exclusão, a API retorna `409` e nada é apagado. Nesse caso, exclua primeiro os registros vinculados:
+
+| Para excluir | Exclua antes |
+|---|---|
+| Professor ou matéria | As turmas vinculadas |
+| Turma ou aluno | As matrículas vinculadas |
+| Perfil ou matrícula | Nada |
 
 ### Dados relacionados nas respostas
 
@@ -229,15 +249,10 @@ Exemplo de resposta de `GET /classes/`:
 |---|---|
 | `200` | Consulta ou atualização realizada com sucesso |
 | `201` | Registro criado com sucesso |
+| `204` | Registro excluído com sucesso (sem corpo na resposta) |
 | `404` | Registro (ou registro relacionado) não encontrado |
 | `409` | Conflito com um registro ou regra existente |
 | `422` | Dados inválidos |
-
-## Próximos passos
-
-- [ ] Buscar por `id`
-- [x] Atualizar registros (exceto matrículas)
-- [ ] Excluir registros
 
 ## Autor
 

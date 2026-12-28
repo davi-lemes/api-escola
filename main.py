@@ -61,6 +61,24 @@ def update_teacher(
     db.refresh(db_teacher)
     return db_teacher
 
+@app.delete(
+    '/teachers/{teacher_id}',
+    status_code=204
+)
+def delete_teacher(
+    teacher_id: int,
+    db: Session = Depends(get_db)
+):
+    db_teacher = db.get(models.Teacher, teacher_id)
+    if not db_teacher:
+        raise HTTPException(status_code=404, detail='Professor não encontrado')
+
+    if db_teacher.school_classes:
+        raise HTTPException(status_code=409, detail='Professor possui turmas cadastradas')
+
+    db.delete(db_teacher)
+    db.commit()
+
 # Rotas de Subjects
 @app.post(
     '/subjects/',
@@ -120,7 +138,25 @@ def update_subject(
 
     db.commit()
     db.refresh(db_subject)
-    return db_subject    
+    return db_subject
+
+@app.delete(
+    '/subjects/{subject_id}',
+    status_code=204
+)
+def delete_subject(
+    subject_id: int,
+    db: Session = Depends(get_db)
+):
+    db_subject = db.get(models.Subject, subject_id)
+    if not db_subject:
+        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+
+    if db_subject.school_classes:
+        raise HTTPException(status_code=409, detail='Matéria possui turmas cadastradas')
+
+    db.delete(db_subject)
+    db.commit()
 
 # Rotas de Student
 @app.post(
@@ -186,6 +222,24 @@ def update_student(
     db.refresh(db_student)
     return db_student
 
+@app.delete(
+    '/students/{student_id}',
+    status_code=204
+)
+def delete_student(
+    student_id: int,
+    db: Session = Depends(get_db)
+):
+    db_student = db.get(models.Student, student_id)
+    if not db_student:
+        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+
+    if db_student.enrollments:
+        raise HTTPException(status_code=409, detail='Aluno possui matrículas cadastradas')
+
+    db.delete(db_student)
+    db.commit()
+
 # Rotas de Profile
 @app.post(
     '/profiles/',
@@ -250,6 +304,21 @@ def update_profile(
     db.commit()
     db.refresh(db_profile)
     return db_profile
+
+@app.delete(
+    '/profiles/{profile_id}',
+    status_code=204
+)
+def delete_profile(
+    profile_id: int,
+    db: Session = Depends(get_db)
+):
+    db_profile = db.get(models.Profile, profile_id)
+    if not db_profile:
+        raise HTTPException(status_code=404, detail='Perfil não encontrado')
+
+    db.delete(db_profile)
+    db.commit()
 
 # Rotas de SchoolClass
 @app.post(
@@ -346,6 +415,24 @@ def update_school_class(
     db.refresh(db_school_class)
     return db_school_class
 
+@app.delete(
+    '/classes/{school_class_id}',
+    status_code=204
+)
+def delete_school_class(
+    school_class_id: int,
+    db: Session = Depends(get_db)
+):
+    db_school_class = db.get(models.SchoolClass, school_class_id)
+    if not db_school_class:
+        raise HTTPException(status_code=404, detail='Turma não encontrada')
+
+    if db_school_class.enrollments:
+        raise HTTPException(status_code=409, detail='Turma possui matrículas cadastradas')
+
+    db.delete(db_school_class)
+    db.commit()
+
 # Rotas de enrollment
 @app.post(
     '/enrollments/',
@@ -401,3 +488,18 @@ def create_enrollment(
 )
 def list_enrollments(db: Session = Depends(get_db)):
     return db.query(models.Enrollment).all()
+
+@app.delete(
+    '/enrollments/{enrollment_id}',
+    status_code=204
+)
+def delete_enrollment(
+    enrollment_id: int,
+    db: Session = Depends(get_db)
+):
+    db_enrollment = db.get(models.Enrollment, enrollment_id)
+    if not db_enrollment:
+        raise HTTPException(status_code=404, detail='Matrícula não encontrada')
+
+    db.delete(db_enrollment)
+    db.commit()
