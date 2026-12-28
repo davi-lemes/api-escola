@@ -124,6 +124,19 @@ def create_subject(
 def list_subjects(db: Session = Depends(get_db)):
     return (db.query(models.Subject).all())
 
+@app.get(
+    '/subjects/{subject_id}',
+    response_model=schemas.SubjectResponse
+)
+def get_subject(
+    subject_id: int,
+    db: Session = Depends(get_db)
+):
+    db_subject = db.get(models.Subject, subject_id)
+    if not db_subject:
+        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+    return db_subject
+
 @app.put(
     '/subjects/{subject_id}',
     response_model=schemas.SubjectResponse
