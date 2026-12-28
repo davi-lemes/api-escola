@@ -219,6 +219,19 @@ def list_students(db: Session = Depends(get_db)):
             .all()
     )
 
+@app.get(
+    '/students/{student_id}',
+    response_model=schemas.StudentResponse
+)
+def get_student(
+    student_id: int,
+    db: Session = Depends(get_db)
+):
+    db_student = db.get(models.Student, student_id)
+    if not db_student:
+        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+    return db_student
+
 @app.put(
     '/students/{student_id}',
     response_model=schemas.StudentResponse
