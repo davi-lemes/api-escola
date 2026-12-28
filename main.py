@@ -554,6 +554,19 @@ def create_enrollment(
 def list_enrollments(db: Session = Depends(get_db)):
     return db.query(models.Enrollment).all()
 
+@app.get(
+    '/enrollments/{enrollment_id}',
+    response_model=schemas.EnrollmentResponse
+)
+def get_enrollment(
+    enrollment_id: int,
+    db: Session = Depends(get_db)
+):
+    db_enrollment = db.get(models.Enrollment, enrollment_id)
+    if not db_enrollment:
+        raise HTTPException(status_code=404, detail='Matrícula não encontrada')
+    return db_enrollment
+
 @app.delete(
     '/enrollments/{enrollment_id}',
     status_code=204
