@@ -419,6 +419,19 @@ def list_school_classes(db: Session = Depends(get_db)):
             .all()
     )
 
+@app.get(
+    '/classes/{school_class_id}',
+    response_model=schemas.SchoolClassResponse
+)
+def get_school_class(
+    school_class_id: int,
+    db: Session = Depends(get_db)
+):
+    db_school_class = db.get(models.SchoolClass, school_class_id)
+    if not db_school_class:
+        raise HTTPException(status_code=404, detail='Turma não encontrada')
+    return db_school_class
+    
 @app.put(
     '/classes/{school_class_id}',
     response_model=schemas.SchoolClassResponse
