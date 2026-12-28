@@ -41,6 +41,19 @@ def create_teacher(
 def list_teachers(db: Session = Depends(get_db)):
     return db.query(models.Teacher).all()
 
+@app.get(
+    '/teachers/{teacher_id}',
+    response_model=schemas.TeacherResponse
+)
+def get_teacher(
+    teacher_id: int,
+    db: Session = Depends(get_db)
+):
+    db_teacher = db.get(models.Teacher, teacher_id)
+    if not db_teacher:
+        raise HTTPException(status_code=404, detail='Professor não encontrado')
+    return db_teacher
+
 @app.put(
         '/teachers/{teacher_id}',
         response_model=schemas.TeacherResponse
@@ -110,6 +123,19 @@ def create_subject(
 )
 def list_subjects(db: Session = Depends(get_db)):
     return (db.query(models.Subject).all())
+
+@app.get(
+    '/subjects/{subject_id}',
+    response_model=schemas.SubjectResponse
+)
+def get_subject(
+    subject_id: int,
+    db: Session = Depends(get_db)
+):
+    db_subject = db.get(models.Subject, subject_id)
+    if not db_subject:
+        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+    return db_subject
 
 @app.put(
     '/subjects/{subject_id}',
@@ -193,6 +219,19 @@ def list_students(db: Session = Depends(get_db)):
             .all()
     )
 
+@app.get(
+    '/students/{student_id}',
+    response_model=schemas.StudentResponse
+)
+def get_student(
+    student_id: int,
+    db: Session = Depends(get_db)
+):
+    db_student = db.get(models.Student, student_id)
+    if not db_student:
+        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+    return db_student
+
 @app.put(
     '/students/{student_id}',
     response_model=schemas.StudentResponse
@@ -273,6 +312,19 @@ def create_profile(
 )
 def list_profiles(db: Session = Depends(get_db)):
     return db.query(models.Profile).all()
+
+@app.get(
+    '/profiles/{profile_id}',
+    response_model=schemas.ProfileResponse
+)
+def get_profile(
+    profile_id: int,
+    db: Session = Depends(get_db)
+):
+    db_profile = db.get(models.Profile, profile_id)
+    if not db_profile:
+        raise HTTPException(status_code=404, detail='Perfil não encontrado')
+    return db_profile
 
 @app.put(
     '/profiles/{profile_id}',
@@ -367,6 +419,19 @@ def list_school_classes(db: Session = Depends(get_db)):
             .all()
     )
 
+@app.get(
+    '/classes/{school_class_id}',
+    response_model=schemas.SchoolClassResponse
+)
+def get_school_class(
+    school_class_id: int,
+    db: Session = Depends(get_db)
+):
+    db_school_class = db.get(models.SchoolClass, school_class_id)
+    if not db_school_class:
+        raise HTTPException(status_code=404, detail='Turma não encontrada')
+    return db_school_class
+    
 @app.put(
     '/classes/{school_class_id}',
     response_model=schemas.SchoolClassResponse
@@ -488,6 +553,19 @@ def create_enrollment(
 )
 def list_enrollments(db: Session = Depends(get_db)):
     return db.query(models.Enrollment).all()
+
+@app.get(
+    '/enrollments/{enrollment_id}',
+    response_model=schemas.EnrollmentResponse
+)
+def get_enrollment(
+    enrollment_id: int,
+    db: Session = Depends(get_db)
+):
+    db_enrollment = db.get(models.Enrollment, enrollment_id)
+    if not db_enrollment:
+        raise HTTPException(status_code=404, detail='Matrícula não encontrada')
+    return db_enrollment
 
 @app.delete(
     '/enrollments/{enrollment_id}',
