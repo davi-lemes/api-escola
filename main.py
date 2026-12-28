@@ -313,6 +313,19 @@ def create_profile(
 def list_profiles(db: Session = Depends(get_db)):
     return db.query(models.Profile).all()
 
+@app.get(
+    '/profiles/{profile_id}',
+    response_model=schemas.ProfileResponse
+)
+def get_profile(
+    profile_id: int,
+    db: Session = Depends(get_db)
+):
+    db_profile = db.get(models.Profile, profile_id)
+    if not db_profile:
+        raise HTTPException(status_code=404, detail='Perfil não encontrado')
+    return db_profile
+
 @app.put(
     '/profiles/{profile_id}',
     response_model=schemas.ProfileResponse
