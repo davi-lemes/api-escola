@@ -2,20 +2,13 @@ from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy import func
 from sqlalchemy.orm import Session, joinedload
 import models, schemas
-from database import engine, SessionLocal
+from database import engine, get_db
 from typing import List
 
 
 models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
 
 
 # Rotas de Teacher
