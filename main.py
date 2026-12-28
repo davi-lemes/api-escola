@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session, joinedload
 import models, schemas
 from database import engine, get_db
 from typing import List
-from routers import teachers, subjects, students
+from routers import teachers, subjects, students, profiles
 
 
 models.Base.metadata.create_all(bind=engine)
@@ -12,105 +12,9 @@ app = FastAPI()
 app.include_router(teachers.router)
 app.include_router(subjects.router)
 app.include_router(students.router)
+app.include_router(profiles.router)
 
 
-
-
-
-
-
-# Rotas de Profile
-@app.post(
-    '/profiles/',
-    response_model=schemas.ProfileResponse,
-    status_code=201
-)
-def create_profile(
-    profile: schemas.ProfileCreate,
-    db: Session = Depends(get_db)
-):
-    if not db.get(models.Student, profile.student_id):
-        raise HTTPException(status_code=404, detail='Aluno não encontrado')
-
-    existing_profile = (
-        db.query(models.Profile)
-        .filter(models.Profile.student_id == profile.student_id)
-        .first()
-    )
-    if existing_profile:
-        raise HTTPException(status_code=409, detail='Perfil de aluno já existente')
-
-    db_profile = models.Profile(**profile.model_dump())
-    db.add(db_profile)
-    db.commit()
-    db.refresh(db_profile)
-    return db_profile
-
-@app.get(
-    '/profiles/',
-    response_model=List[schemas.ProfileResponse]
-)
-def list_profiles(db: Session = Depends(get_db)):
-    return db.query(models.Profile).all()
-
-@app.get(
-    '/profiles/{profile_id}',
-    response_model=schemas.ProfileResponse
-)
-def get_profile(
-    profile_id: int,
-    db: Session = Depends(get_db)
-):
-    db_profile = db.get(models.Profile, profile_id)
-    if not db_profile:
-        raise HTTPException(status_code=404, detail='Perfil não encontrado')
-    return db_profile
-
-@app.put(
-    '/profiles/{profile_id}',
-    response_model=schemas.ProfileResponse
-)
-def update_profile(
-    profile_id: int,
-    profile: schemas.ProfileCreate,
-    db: Session = Depends(get_db)
-):
-    db_profile = db.get(models.Profile, profile_id)
-    if not db_profile:
-        raise HTTPException(status_code=404, detail='Perfil não encontrado')
-
-    if not db.get(models.Student, profile.student_id):
-        raise HTTPException(status_code=404, detail='Aluno não encontrado')
-
-    existing_profile = (
-            db.query(models.Profile)
-            .filter(models.Profile.student_id == profile.student_id, models.Profile.id != profile_id)
-            .first()
-        )
-    if existing_profile:
-        raise HTTPException(status_code=409, detail='Perfil de aluno já existente')
-
-    for field, value in profile.model_dump().items():
-        setattr(db_profile, field, value)
-
-    db.commit()
-    db.refresh(db_profile)
-    return db_profile
-
-@app.delete(
-    '/profiles/{profile_id}',
-    status_code=204
-)
-def delete_profile(
-    profile_id: int,
-    db: Session = Depends(get_db)
-):
-    db_profile = db.get(models.Profile, profile_id)
-    if not db_profile:
-        raise HTTPException(status_code=404, detail='Perfil não encontrado')
-
-    db.delete(db_profile)
-    db.commit()
 
 # Rotas de SchoolClass
 @app.post(
