@@ -6,7 +6,7 @@ import models, schemas
 from database import get_db
 from utils import get_or_404
 
-router = APIRouter(prefix='/subjects', tags=['Subject'])
+router = APIRouter(prefix='/subjects', tags=['Subjects'])
 
 @router.post(
     '/',
