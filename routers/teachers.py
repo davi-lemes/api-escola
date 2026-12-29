@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 import models, schemas
 from database import get_db
+from utils import get_or_404
 
 router = APIRouter(prefix='/teachers', tags=['Teachers'])
 
@@ -36,10 +37,7 @@ def get_teacher(
     teacher_id: int,
     db: Session = Depends(get_db)
 ):
-    db_teacher = db.get(models.Teacher, teacher_id)
-    if not db_teacher:
-        raise HTTPException(status_code=404, detail='Professor não encontrado')
-    return db_teacher
+    return get_or_404(db, models.Teacher, teacher_id, 'Professor não encontrado')
 
 @router.put(
         '/{teacher_id}',
@@ -50,9 +48,7 @@ def update_teacher(
     teacher: schemas.TeacherCreate,
     db: Session = Depends(get_db)
 ):
-    db_teacher = db.get(models.Teacher, teacher_id)
-    if not db_teacher:
-        raise HTTPException(status_code=404, detail='Professor não encontrado')
+    db_teacher = get_or_404(db, models.Teacher, teacher_id, 'Professor não encontrado')
 
     for field, value in teacher.model_dump().items():
         setattr(db_teacher, field, value)
@@ -69,9 +65,7 @@ def delete_teacher(
     teacher_id: int,
     db: Session = Depends(get_db)
 ):
-    db_teacher = db.get(models.Teacher, teacher_id)
-    if not db_teacher:
-        raise HTTPException(status_code=404, detail='Professor não encontrado')
+    db_teacher = get_or_404(db, models.Teacher, teacher_id, 'Professor não encontrado')
 
     if db_teacher.school_classes:
         raise HTTPException(status_code=409, detail='Professor possui turmas cadastradas')

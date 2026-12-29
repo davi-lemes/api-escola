@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 import models, schemas
 from database import get_db
+from utils import get_or_404
 
 router = APIRouter(prefix='/enrollments', tags=['Enrollments'])
 
@@ -16,13 +17,10 @@ def create_enrollment(
     db: Session = Depends(get_db)
 ):
 
-    if not db.get(models.Student, enrollment.student_id):
-        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+    get_or_404(db, models.Student, enrollment.student_id, 'Aluno não encontrado')
 
-    school_class = db.get(models.SchoolClass, enrollment.class_id)
-    if not school_class:
-        raise HTTPException(status_code=404, detail='Turma não encontrada')
-
+    school_class = get_or_404(db, models.SchoolClass, enrollment.class_id, 'Turma não encontrada')
+    
     existing_enrollments = (
         db.query(models.Enrollment)
         .filter(models.Enrollment.student_id == enrollment.student_id,
@@ -69,10 +67,7 @@ def get_enrollment(
     enrollment_id: int,
     db: Session = Depends(get_db)
 ):
-    db_enrollment = db.get(models.Enrollment, enrollment_id)
-    if not db_enrollment:
-        raise HTTPException(status_code=404, detail='Matrícula não encontrada')
-    return db_enrollment
+    return get_or_404(db, models.Enrollment, enrollment_id, 'Matrícula não encontrada')
 
 @router.delete(
     '/{enrollment_id}',
@@ -82,9 +77,7 @@ def delete_enrollment(
     enrollment_id: int,
     db: Session = Depends(get_db)
 ):
-    db_enrollment = db.get(models.Enrollment, enrollment_id)
-    if not db_enrollment:
-        raise HTTPException(status_code=404, detail='Matrícula não encontrada')
+    db_enrollment = get_or_404(db, models.Enrollment, enrollment_id, 'Matrícula não encontrada')
 
     db.delete(db_enrollment)
     db.commit()

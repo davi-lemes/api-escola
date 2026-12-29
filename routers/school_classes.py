@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
 import models, schemas
 from database import get_db
+from utils import get_or_404
 
 router = APIRouter(prefix='/classes', tags=['Classes'])
 
@@ -16,11 +17,9 @@ def create_school_class(
     db: Session = Depends(get_db)
 ):
 
-    if not db.get(models.Subject, school_class.subject_id):
-        raise HTTPException(status_code=404, detail='Matéria não encontrada')
-
-    if not db.get(models.Teacher, school_class.teacher_id):
-        raise HTTPException(status_code=404, detail='Professor não encontrado')
+    get_or_404(db, models.Subject, school_class.subject_id, 'Matéria não encontrada')
+    
+    get_or_404(db, models.Teacher, school_class.teacher_id, 'Professor não encontrado')
     
     existing_class = (
         db.query(models.SchoolClass)
@@ -60,10 +59,7 @@ def get_school_class(
     school_class_id: int,
     db: Session = Depends(get_db)
 ):
-    db_school_class = db.get(models.SchoolClass, school_class_id)
-    if not db_school_class:
-        raise HTTPException(status_code=404, detail='Turma não encontrada')
-    return db_school_class
+    return get_or_404(db, models.SchoolClass, school_class_id, 'Turma não encontrada')
     
 @router.put(
     '/{school_class_id}',
@@ -74,15 +70,11 @@ def update_school_class(
     school_class: schemas.SchoolClassCreate,
     db: Session = Depends(get_db)
 ):
-    db_school_class = db.get(models.SchoolClass, school_class_id)
-    if not db_school_class:
-        raise HTTPException(status_code=404, detail='Turma não encontrada')
+    db_school_class = get_or_404(db, models.SchoolClass, school_class_id, 'Turma não encontrada')
 
-    if not db.get(models.Subject, school_class.subject_id):
-        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+    get_or_404(db, models.Subject, school_class.subject_id, 'Matéria não encontrada')
 
-    if not db.get(models.Teacher, school_class.teacher_id):
-        raise HTTPException(status_code=404, detail='Professor não encontrado')
+    get_or_404(db, models.Teacher, school_class.teacher_id, 'Professor não encontrado')
 
     existing_class = (
             db.query(models.SchoolClass)
@@ -121,9 +113,7 @@ def delete_school_class(
     school_class_id: int,
     db: Session = Depends(get_db)
 ):
-    db_school_class = db.get(models.SchoolClass, school_class_id)
-    if not db_school_class:
-        raise HTTPException(status_code=404, detail='Turma não encontrada')
+    db_school_class = get_or_404(db, models.SchoolClass, school_class_id, 'Turma não encontrada')
 
     if db_school_class.enrollments:
         raise HTTPException(status_code=409, detail='Turma possui matrículas cadastradas')

@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session, joinedload
 import models, schemas
 from database import get_db
+from utils import get_or_404
 
 router = APIRouter(prefix='/students', tags=['Students'])
 
@@ -48,10 +49,7 @@ def get_student(
     student_id: int,
     db: Session = Depends(get_db)
 ):
-    db_student = db.get(models.Student, student_id)
-    if not db_student:
-        raise HTTPException(status_code=404, detail='Aluno não encontrado')
-    return db_student
+    return get_or_404(db, models.Student, student_id, 'Aluno não encontrado')
 
 @router.put(
     '/{student_id}',
@@ -62,9 +60,7 @@ def update_student(
     student: schemas.StudentCreate,
     db: Session = Depends(get_db)
 ):
-    db_student = db.get(models.Student, student_id)
-    if not db_student:
-        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+    db_student = get_or_404(db, models.Student, student_id, 'Aluno não encontrado')
 
     existing_email = (
             db.query(models.Student)
@@ -90,9 +86,7 @@ def delete_student(
     student_id: int,
     db: Session = Depends(get_db)
 ):
-    db_student = db.get(models.Student, student_id)
-    if not db_student:
-        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+    db_student = get_or_404(db, models.Student, student_id, 'Aluno não encontrado')
 
     if db_student.enrollments:
         raise HTTPException(status_code=409, detail='Aluno possui matrículas cadastradas')

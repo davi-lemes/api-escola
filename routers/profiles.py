@@ -3,6 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 import models, schemas
 from database import get_db
+from utils import get_or_404
 
 router = APIRouter(prefix='/profiles', tags=['Profiles'])
 
@@ -15,8 +16,7 @@ def create_profile(
     profile: schemas.ProfileCreate,
     db: Session = Depends(get_db)
 ):
-    if not db.get(models.Student, profile.student_id):
-        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+    get_or_404(db, models.Student, profile.student_id, 'Aluno não encontrado')
 
     existing_profile = (
         db.query(models.Profile)
@@ -47,10 +47,7 @@ def get_profile(
     profile_id: int,
     db: Session = Depends(get_db)
 ):
-    db_profile = db.get(models.Profile, profile_id)
-    if not db_profile:
-        raise HTTPException(status_code=404, detail='Perfil não encontrado')
-    return db_profile
+    return get_or_404(db, models.Profile, profile_id, 'Perfil não encontrado')
 
 @router.put(
     '/{profile_id}',
@@ -61,12 +58,9 @@ def update_profile(
     profile: schemas.ProfileCreate,
     db: Session = Depends(get_db)
 ):
-    db_profile = db.get(models.Profile, profile_id)
-    if not db_profile:
-        raise HTTPException(status_code=404, detail='Perfil não encontrado')
+    db_profile = get_or_404(db, models.Profile, profile_id, 'Perfil não encontrado')
 
-    if not db.get(models.Student, profile.student_id):
-        raise HTTPException(status_code=404, detail='Aluno não encontrado')
+    get_or_404(db, models.Student, profile.student_id, 'Aluno não encontrado')
 
     existing_profile = (
             db.query(models.Profile)
@@ -91,9 +85,7 @@ def delete_profile(
     profile_id: int,
     db: Session = Depends(get_db)
 ):
-    db_profile = db.get(models.Profile, profile_id)
-    if not db_profile:
-        raise HTTPException(status_code=404, detail='Perfil não encontrado')
+    db_profile = get_or_404(db, models.Profile, profile_id, 'Perfil não encontrado')
 
     db.delete(db_profile)
     db.commit()

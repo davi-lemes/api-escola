@@ -4,6 +4,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 import models, schemas
 from database import get_db
+from utils import get_or_404
 
 router = APIRouter(prefix='/subjects', tags=['Subject'])
 
@@ -46,10 +47,7 @@ def get_subject(
     subject_id: int,
     db: Session = Depends(get_db)
 ):
-    db_subject = db.get(models.Subject, subject_id)
-    if not db_subject:
-        raise HTTPException(status_code=404, detail='Matéria não encontrada')
-    return db_subject
+    return get_or_404(db, models.Subject, subject_id, 'Matéria não encontrada')
 
 @router.put(
     '/{subject_id}',
@@ -60,9 +58,7 @@ def update_subject(
     subject: schemas.SubjectCreate,
     db: Session = Depends(get_db)
 ):
-    db_subject = db.get(models.Subject, subject_id)
-    if not db_subject:
-        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+    db_subject = get_or_404(db, models.Subject, subject_id, 'Matéria não encontrada')
 
     existing_subjects = (db.query(
         models.Subject)
@@ -88,9 +84,7 @@ def delete_subject(
     subject_id: int,
     db: Session = Depends(get_db)
 ):
-    db_subject = db.get(models.Subject, subject_id)
-    if not db_subject:
-        raise HTTPException(status_code=404, detail='Matéria não encontrada')
+    db_subject = get_or_404(db, models.Subject, subject_id, 'Matéria não encontrada')
 
     if db_subject.school_classes:
         raise HTTPException(status_code=409, detail='Matéria possui turmas cadastradas')
