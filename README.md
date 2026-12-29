@@ -11,12 +11,14 @@ API REST para gestão escolar: professores, matérias, turmas, alunos, perfis e 
 - **Uvicorn** como servidor
 
 ## Estrutura do Projeto
-| Arquivo | Responsabilidade |
+| Arquivo ou pasta | Responsabilidade |
 |---|---|
-| `main.py` | Rotas e regras de negócio |
+| `main.py` | Criação da aplicação e das tabelas, e inclusão das rotas |
+| `routers/` | Rotas e regras de negócio, com um arquivo por recurso |
 | `models.py` | Tabelas e relacionamentos |
 | `schemas.py` | Validação dos dados e formato das respostas |
-| `database.py` | Conexão com o PostgreSQL |
+| `database.py` | Conexão com o PostgreSQL e sessão do banco |
+| `utils.py` | Função que busca um registro por ID ou retorna `404` |
 | `requirements.txt` | Dependências |
 | `.env.example` | Modelo de configuração da conexão com o banco |
 
