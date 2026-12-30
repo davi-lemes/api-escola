@@ -33,7 +33,7 @@ class TeacherResponse(TeacherBase):
 # Schemas de Subject
 class SubjectBase(BaseModel):
     name: Name
-    workload: Optional[int] = Field(default=None, gt=0)
+    workload: Optional[int] = Field(default=None, gt=0, le=1000)
 
 class SubjectCreate(SubjectBase):
     pass
