@@ -9,6 +9,7 @@ API REST para gestão escolar: professores, matérias, turmas, alunos, perfis e 
 - **PostgreSQL** como banco de dados, com o driver **psycopg 3**
 - **Pydantic** para validação dos dados
 - **Uvicorn** como servidor
+- **pytest** para os testes automatizados
 
 ## Estrutura do Projeto
 | Arquivo ou pasta | Responsabilidade |
@@ -19,7 +20,10 @@ API REST para gestão escolar: professores, matérias, turmas, alunos, perfis e 
 | `schemas.py` | Validação dos dados e formato das respostas |
 | `database.py` | Conexão com o PostgreSQL e sessão do banco |
 | `utils.py` | Função que busca um registro por ID ou retorna `404` |
-| `requirements.txt` | Dependências |
+| `tests/` | Testes automatizados, com um arquivo por recurso |
+| `pytest.ini` | Configuração do pytest |
+| `requirements.txt` | Dependências da API |
+| `requirements-dev.txt` | Dependências da API e dos testes |
 | `.env.example` | Modelo de configuração da conexão com o banco |
 
 ## Modelo de dados
@@ -148,6 +152,32 @@ As tabelas que ainda não existem são criadas automaticamente ao iniciar a API.
 
 A documentação interativa fica em <http://127.0.0.1:8000/docs>.
 
+## Testes
+
+Os testes fazem requisições à API e usam um banco PostgreSQL separado, o `db_escola_test`. Eles verificam as regras de negócio, as validações e os códigos de resposta.
+
+Com o ambiente virtual ativo e o `.env` configurado:
+
+**1. Instale as dependências de desenvolvimento**
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+**2. Crie o banco de testes no PostgreSQL**
+
+```sql
+CREATE DATABASE db_escola_test;
+```
+
+**3. Execute os testes**
+
+```bash
+pytest -v
+```
+
+Não é preciso mudar o `.env`: os testes usam o mesmo usuário e senha, trocando apenas o nome do banco. As tabelas do `db_escola_test` são apagadas e recriadas a cada teste, e o `db_escola` não é alterado.
+
 ## Endpoints
 
 | Recurso | Criar | Listar | Buscar por ID | Atualizar | Excluir |
@@ -182,7 +212,7 @@ Exemplo: buscar um aluno com `GET /students/1`
 ```json
 {
   "name": "Maria Silva",
-  "email": "maria@email.com",
+  "email": "maria@example.com",
   "id": 1,
   "profile": {
     "birthdate": "2005-04-10",
@@ -246,7 +276,7 @@ Exemplo de resposta de `GET /students/`:
 [
   {
     "name": "Maria Silva",
-    "email": "maria@email.com",
+    "email": "maria@example.com",
     "id": 1,
     "profile": {
       "birthdate": "2005-04-10",
