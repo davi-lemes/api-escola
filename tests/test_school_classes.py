@@ -58,7 +58,7 @@ def test_reject_semester_change_with_enrollments(client, enrollment_data):
     assert response.status_code == 409
     assert response.json()['detail'] == 'Turma com matrículas: só é permitido trocar o professor'
 
-    saved_class = client.get(f'/classes/{enrollment_data['class_id']}').json()
+    saved_class = client.get(f'/classes/{enrollment_data["class_id"]}').json()
     assert saved_class['semester'] == '2027/1'
 
 # Testa se rejeita excluir turmas com matrículas
