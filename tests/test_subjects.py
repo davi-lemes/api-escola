@@ -38,3 +38,12 @@ def test_reject_delete_subject_with_classes(client):
 
     assert response.status_code == 409
     assert response.json()['detail'] == 'Matéria possui turmas cadastradas'
+
+# Testa se rejeita carga horária muito grande
+def test_reject_too_large_workload(client):
+    response = client.post('/subjects/', json={
+        'name': 'Matemática',
+        'workload': 99999999999
+    })
+
+    assert response.status_code == 422

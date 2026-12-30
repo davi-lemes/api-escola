@@ -89,7 +89,7 @@ Dessa forma, a mesma matéria pode ter vários professores e voltar a ser oferta
 |---|---|
 | Nomes | Não podem ser vazios |
 | E-mail | Formato válido, salvo em minúsculas |
-| Carga horária | Opcional; se informada, deve ser maior que zero |
+| Carga horária | Opcional; se informada, deve ser de 1 a 1000 |
 | Semestre | Formato `AAAA/1` ou `AAAA/2` |
 | Data de nascimento | Precisa estar no passado |
 
