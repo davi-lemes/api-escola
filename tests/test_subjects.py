@@ -1,3 +1,4 @@
+# Testa rejeitar nome de matéria duplicado
 def test_reject_duplicate_subject_name(client):
     first_response = client.post('/subjects/', json={'name': 'Matemática'})
     assert first_response.status_code == 201
@@ -5,11 +6,13 @@ def test_reject_duplicate_subject_name(client):
     second_response = client.post('/subjects/', json={'name': 'MATEMÁTICA'})
     assert second_response.status_code == 409
 
+# Testa rejeitar carga horária zero
 def test_reject_zero_workload(client):
     response = client.post('/subjects/', json={'name': 'Matemática','workload': 0})
 
     assert response.status_code == 422
 
+# Testa atualizar matéria mantendo o mesmo nome
 def test_update_subject_keeping_same_name(client):
     create_response = client.post('/subjects/', json={'name': 'Matemática', 'workload': 30})
     subject_id = create_response.json()['id']
@@ -19,6 +22,7 @@ def test_update_subject_keeping_same_name(client):
     assert response.status_code == 200
     assert response.json()['workload'] == 60
 
+# Testa rejeitar a exclusão de matéria com turmas
 def test_reject_delete_subject_with_classes(client):
     subject_id = client.post('/subjects/', json={'name': 'Matemática'}).json()['id']
     teacher_id = client.post('/teachers/', json={'name': 'Ana'}).json()['id']
